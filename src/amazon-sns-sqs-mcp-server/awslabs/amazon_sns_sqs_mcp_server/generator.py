@@ -103,10 +103,15 @@ class AWSToolGenerator:
         """Get or create a service client for the specified region."""
         client_key = f'{self.service_name}_{region}'
         if client_key not in self.clients:
-            aws_profile = os.environ.get('AWS_PROFILE', 'default')
-            self.clients[client_key] = boto3.Session(
-                profile_name=aws_profile, region_name=region
-            ).client(service_name=self.service_name, config=self.config)
+            aws_profile = os.environ.get('AWS_PROFILE')
+            if aws_profile:
+                self.clients[client_key] = boto3.Session(
+                    profile_name=aws_profile, region_name=region
+                ).client(service_name=self.service_name, config=self.config)
+            else:
+                self.clients[client_key] = boto3.Session(
+                    region_name=region
+                ).client(service_name=self.service_name, config=self.config)
         return self.clients[client_key]
 
     def __get_operations(self) -> List[str]:

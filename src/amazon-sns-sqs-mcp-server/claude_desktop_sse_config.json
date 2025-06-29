@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "amazon-sns-sqs-sse": {
+      "url": "http://localhost:8000/sse",
+      "headers": {
+        "Authorization": "Bearer optional-token"
+      }
+    }
+  }
+}

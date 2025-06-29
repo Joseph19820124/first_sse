@@ -1,0 +1,22 @@
+name = "amazon-sns-sqs-mcp-server"
+compatibility_date = "2024-01-01"
+
+[build]
+command = "docker build -t amazon-sns-sqs-mcp-server ."
+
+[build.upload]
+format = "service-worker"
+
+[env.production]
+name = "amazon-sns-sqs-mcp-server-prod"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+AWS_REGION = "us-east-1"
+
+[env.staging]
+name = "amazon-sns-sqs-mcp-server-staging"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+AWS_REGION = "us-east-1"

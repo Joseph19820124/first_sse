@@ -14,12 +14,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if [ "$(lsof +c 0 -p 1 | grep -e "^awslabs\..*\s1\s.*\sunix\s.*socket$" | wc -l)" -ne "0" ]; then
-  echo -n "$(lsof +c 0 -p 1 | grep -e "^awslabs\..*\s1\s.*\sunix\s.*socket$" | wc -l) awslabs.* streams found";
-  exit 0;
+# Check if running in HTTP/SSE mode by checking if port 8000 is listening
+if [ "$(lsof -i :8000 | grep LISTEN | wc -l)" -ne "0" ]; then
+  # HTTP/SSE mode - check HTTP endpoint
+  if curl -f -s http://localhost:8000/health > /dev/null 2>&1; then
+    echo -n "HTTP server is healthy";
+    exit 0;
+  else
+    echo -n "HTTP server is not responding";
+    exit 1;
+  fi
 else
-  echo -n "Zero awslabs.* streams found";
-  exit 1;
+  # STDIO mode - check for unix socket streams
+  if [ "$(lsof +c 0 -p 1 | grep -e "^awslabs\..*\s1\s.*\sunix\s.*socket$" | wc -l)" -ne "0" ]; then
+    echo -n "$(lsof +c 0 -p 1 | grep -e "^awslabs\..*\s1\s.*\sunix\s.*socket$" | wc -l) awslabs.* streams found";
+    exit 0;
+  else
+    echo -n "Zero awslabs.* streams found";
+    exit 1;
+  fi;
 fi;
 
 echo -n "Never should reach here";

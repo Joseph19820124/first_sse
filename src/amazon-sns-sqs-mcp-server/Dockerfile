@@ -51,11 +51,11 @@ FROM public.ecr.aws/sam/build-python3.10@sha256:d821662474d65f3cf2fc97dba2fa807a
 # Place executables in the environment at the front of the path and include other binaries
 ENV PATH="/app/.venv/bin:$PATH:/usr/sbin"
 
-# Install lsof for the healthcheck
+# Install lsof for the healthcheck and curl for HTTP health checks
 # Install other tools as needed for the MCP server
 # Add non-root user and ability to change directory into /root
 RUN yum update -y && \
-    yum install -y lsof && \
+    yum install -y lsof curl && \
     yum clean all -y && \
     rm -rf /var/cache/yum && \
     groupadd --force --system app && \
@@ -73,6 +73,11 @@ RUN chmod +x /usr/local/bin/docker-healthcheck.sh
 # Run as non-root
 USER app
 
+# Expose port for HTTP/SSE mode
+EXPOSE 8000
+
 # When running the container, add --db-path and a bind mount to the host's db file
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 CMD [ "docker-healthcheck.sh" ]
-ENTRYPOINT ["awslabs.aws-sns-sqs-mcp-server"]
+
+# Default to STDIO mode for backward compatibility, but allow override
+CMD ["awslabs.amazon-sns-sqs-mcp-server", "--transport", "stdio"]

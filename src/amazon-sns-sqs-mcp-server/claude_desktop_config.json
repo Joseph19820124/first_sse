@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "amazon-sns-sqs": {
+      "command": "python",
+      "args": [
+        "-m", 
+        "awslabs.amazon_sns_sqs_mcp_server.server",
+        "--allow-resource-creation"
+      ],
+      "cwd": "/Users/chenjian/Documents/ai_project/gemini/mcp-repo-temp/src/amazon-sns-sqs-mcp-server",
+      "env": {
+        "AWS_REGION": "us-east-1",
+        "AWS_ACCESS_KEY_ID": "your-access-key-id",
+        "AWS_SECRET_ACCESS_KEY": "your-secret-access-key"
+      }
+    }
+  }
+}
